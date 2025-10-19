@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Битва с Лидером Спортзала - Покемон Мир</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .gym-battle-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .gym-battle-container {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            max-width: 900px;
+            width: 100%;
+            border: 1px solid var(--border-light);
+        }
+        
+        .gym-leader-info {
+            background: linear-gradient(135deg, #D4AF37, #FFD700);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gym-leader-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #8B00FF);
+        }
+        
+        .leader-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .leader-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--accent-color);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .leader-details {
+            text-align: left;
+        }
+        
+        .leader-details h2 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .leader-title {
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .gym-type {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .badge-display {
+            margin-top: 1rem;
+        }
+        
+        .badge {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 700;
+            display: inline-block;
+            box-shadow: var(--shadow-sm);
+            border: 2px solid #D4AF37;
+        }
+        
+        .gym-battle-field {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: var(--bg-primary);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-light);
+            position: relative;
+            min-height: 400px;
+        }
+        
+        .gym-environment {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(139, 69, 19, 0.1), rgba(160, 82, 45, 0.1));
+            border-radius: var(--border-radius);
+            pointer-events: none;
+        }
+        
+        .leader-pokemon, .player-pokemon {
+            text-align: center;
+            z-index: 2;
+        }
+        
+        .gym-pokemon-img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            object-fit: cover;
+            border: 6px solid;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .leader-pokemon .gym-pokemon-img {
+            border-color: #e74c3c;
+        }
+        
+        .player-pokemon .gym-pokemon-img {
+            border-color: #3498db;
+        }
+        
+        .gym-pokemon-info {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .gym-pokemon-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .gym-health-bar {
+            width: 160px;
+            height: 12px;
+            background: var(--border-light);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 0.75rem auto;
+            border: 1px solid var(--border-color);
+        }
+        
+        .gym-health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            transition: width 0.3s ease;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.3);
+        }
+        
+        .leader-pokemon .gym-health-fill {
+            background: linear-gradient(90deg, #c0392b, #e74c3c);
+        }
+        
+        .gym-pokemon-stats {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .gym-battle-message {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            border: 2px solid var(--accent-color);
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            box-shadow: var(--shadow-sm);
+            z-index: 2;
+        }
+        
+        .gym-battle-actions {
+            margin-top: 2rem;
+        }
+        
+        .gym-action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .gym-battle-btn {
+            padding: 1.25rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border-light);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: center;
+        }
+        
+        .gym-battle-btn:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .gym-battle-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .gym-battle-btn.attack {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border-color: #c0392b;
+        }
+        
+        .gym-battle-btn.item {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-color: #2980b9;
+        }
+        
+        .gym-battle-log {
+            max-height: 250px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-light);
+            margin-top: 2rem;
+        }
+        
+        .gym-log-entry {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            border-left: 4px solid transparent;
+        }
+        
+        .gym-log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .gym-log-entry.leader {
+            border-left-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.05);
+        }
+        
+        .gym-log-entry.player {
+            border-left-color: #3498db;
+            background: rgba(52, 152, 219, 0.05);
+        }
+        
+        .gym-log-entry.victory {
+            border-left-color: #27ae60;
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .gym-log-entry.defeat {
+            border-left-color: #c0392b;
+            background: rgba(192, 57, 43, 0.1);
+            color: #c0392b;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .team-display {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .team-member {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid var(--border-light);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .team-member.active {
+            border-color: var(--accent-color);
+            transform: scale(1.1);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .team-member.fainted {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+        
+        .team-member img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .team-member-health {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--border-light);
+        }
+        
+        .team-member-health-fill {
+            height: 100%;
+            background: var(--success-color);
+            transition: width 0.3s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .gym-battle-field {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .gym-action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .leader-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .gym-pokemon-img {
+                width: 140px;
+                height: 140px;
+            }
+        }
+        
+        .victory-celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .victory-content {
+            background: linear-gradient(135deg, #D4AF37, #FFD700);
+            padding: 3rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            color: var(--text-primary);
+            box-shadow: var(--shadow-lg);
+            border: 4px solid #FFD700;
+            animation: scaleIn 0.5s ease;
+        }
+        
+        .victory-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+        
+        .victory-badge {
+            font-size: 4rem;
+            margin: 1rem 0;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="gym-battle-page">
+    <div class="gym-battle-container">
+        <!-- Информация о лидере спортзала -->
+        <div class="gym-leader-info" id="gym-leader-info">
+            <div class="leader-header">
+                <img src="images/leaders/brock.png" alt="Brock" class="leader-img" id="leader-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%2334495e%22/><text x=%2250%22 y=%2250%22 font-size=%2220%22 text-anchor=%22middle%22 alignment-baseline=%22middle%22 fill=%22white%22>👨‍🔬</text></svg>'">
+                <div class="leader-details">
+                    <h2 id="leader-name">Лидер Спортзала</h2>
+                    <p class="leader-title" id="leader-title">Мастер покемонов</p>
+                    <span class="gym-type" id="gym-type">Каменный тип</span>
+                </div>
+            </div>
+            <div class="badge-display">
+                <span class="badge" id="badge-name">Значок Камня</span>
+            </div>
+        </div>
+        
+        <!-- Боевое поле -->
+        <div class="gym-battle-field">
+            <div class="gym-environment"></div>
+            
+            <!-- Покемон лидера -->
+            <div class="leader-pokemon">
+                <img src="images/pokemons/onix.png" alt="Leader Pokemon" class="gym-pokemon-img" id="leader-pokemon-img" onerror="this.style.display='none'">
+                <div class="gym-pokemon-info">
+                    <h3 id="leader-pokemon-name">Оникс</h3>
+                    <div class="gym-health-bar">
+                        <div class="gym-health-fill" id="leader-health-fill" style="width: 100%"></div>
+                    </div>
+                    <div class="gym-pokemon-stats" id="leader-pokemon-stats">HP: 100/100 Lv.14</div>
+                </div>
+            </div>
+            
+            <!-- Сообщение битвы -->
+            <div class="gym-battle-message" id="gym-battle-message">
+                Битва с лидером спортзала начинается!
+            </div>
+            
+            <!-- Покемон игрока -->
+            <div class="player-pokemon">
+                <img src="images/pokemons/pikachu.png" alt="Player Pokemon" class="gym-pokemon-img" id="player-pokemon-img" onerror="this.style.display='none'">
+                <div class="gym-pokemon-info">
+                    <h3 id="player-pokemon-name">Пикачу</h3>
+                    <div class="gym-health-bar">
+                        <div class="gym-health-fill" id="player-health-fill" style="width: 100%"></div>
+                    </div>
+                    <div class="gym-pokemon-stats" id="player-pokemon-stats">HP: 100/100 Lv.12</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Команда игрока -->
+        <div class="team-display" id="team-display">
+            <!-- Команда загружается через JS -->
+        </div>
+        
+        <!-- Действия в битве -->
+        <div class="gym-battle-actions">
+            <div class="gym-action-buttons" id="gym-action-buttons">
+                <!-- Кнопки действий загружаются через JS -->
+            </div>
+        </div>
+        
+        <!-- Лог битвы -->
+        <div class="gym-battle-log" id="gym-battle-log">
+            <div class="gym-log-entry">Битва с лидером спортзала начинается!</div>
+        </div>
+    </div>
+
+    <script src="js/pokemon-data.js"></script>
+    <script src="js/enhanced-inventory.js"></script>
+    <script src="js/enhanced-game.js"></script>
+    <script>
+        class GymBattleSystem {
+            constructor() {
+                this.leader = null;
+                this.leaderTeam = [];
+                this.currentLeaderPokemon = 0;
+                this.currentPlayerPokemon = 0;
+                this.turn = 'player';
+                this.battleLog = [];
+                this.battleEnded = false;
+                
+                this.init();
+            }
+            
+            init() {
+                const leaderData = localStorage.getItem('gymLeader');
+                if (!leaderData) {
+                    window.location.href = 'map.html';
+                    return;
+                }
+                
+                this.leader = JSON.parse(leaderData);
+                this.leaderTeam = this.leader.team || [];
+                this.currentLeaderPokemon = 0;
+                
+                this.loadPlayerTeam();
+                this.setupBattle();
+                this.updateUI();
+                
+                this.addLog(`Лидер ${this.leader.name}: ${this.leader.dialogue[0]}`, 'leader');
+                this.addLog(`Начинается битва!`, 'player');
+            }
+            
+            loadPlayerTeam() {
+                const gameData = JSON.parse(localStorage.getItem('pokemonGameData') || '{}');
+                this.playerTeam = gameData.player?.pokemons || [];
+                this.currentPlayerPokemon = 0;
+                
+                // Проверяем, есть ли живые покемоны
+                const alivePokemons = this.playerTeam.filter(p => p.currentHp > 0);
+                if (alivePokemons.length === 0) {
+                    this.addLog('У вас нет живых покемонов!', 'defeat');
+                    this.endBattle('lose');
+                    return;
+                }
+                
+                // Находим первого живого покемона
+                this.currentPlayerPokemon = this.playerTeam.findIndex(p => p.currentHp > 0);
+            }
+            
+            setupBattle() {
+                // Устанавливаем информацию о лидере
+                document.getElementById('leader-name').textContent = this.leader.name;
+                document.getElementById('leader-title').textContent = 'Лидер Спортзала';
+                document.getElementById('gym-type').textContent = this.getGymType();
+                document.getElementById('badge-name').textContent = this.leader.reward?.badge || 'Значок Победы';
+                
+                // Обновляем изображение лидера если есть
+                const leaderImg = document.getElementById('leader-img');
+                if (this.leader.sprite) {
+                    leaderImg.src = `images/leaders/${this.leader.id}.png`;
+                }
+            }
+            
+            getGymType() {
+                const gymTypes = {
+                    'brock': 'Каменный',
+                    'misty': 'Водный', 
+                    'erika': 'Травяной',
+                    'sabrina': 'Психический'
+                };
+                return gymTypes[this.leader.id] || 'Разный';
+            }
+            
+            updateUI() {
+                this.updatePokemonDisplay();
+                this.updateTeamDisplay();
+                this.updateActionButtons();
+                this.updateBattleLog();
+            }
+            
+            updatePokemonDisplay() {
+                const leaderPokemon = this.leaderTeam[this.currentLeaderPokemon];
+                const playerPokemon = this.playerTeam[this.currentPlayerPokemon];
+                
+                if (leaderPokemon) {
+                    const leaderData = getPokemonData(leaderPokemon.id);
+                    document.getElementById('leader-pokemon-name').textContent = leaderData?.name || 'Покемон';
+                    document.getElementById('leader-pokemon-img').src = `images/pokemons/${leaderPokemon.id}.png`;
+                    
+                    const hpPercent = (leaderPokemon.currentHp / leaderPokemon.stats.hp) * 100;
+                    document.getElementById('leader-health-fill').style.width = `${hpPercent}%`;
+                    document.getElementById('leader-pokemon-stats').textContent = 
+                        `HP: ${leaderPokemon.currentHp}/${leaderPokemon.stats.hp} Lv.${leaderPokemon.level}`;
+                }
+                
+                if (playerPokemon) {
+                    const playerData = getPokemonData(playerPokemon.id);
+                    document.getElementById('player-pokemon-name').textContent = playerData?.name || 'Покемон';
+                    document.getElementById('player-pokemon-img').src = `images/pokemons/${playerPokemon.id}.png`;
+                    
+                    const hpPercent = (playerPokemon.currentHp / playerPokemon.stats.hp) * 100;
+                    document.getElementById('player-health-fill').style.width = `${hpPercent}%`;
+                    document.getElementById('player-pokemon-stats').textContent = 
+                        `HP: ${playerPokemon.currentHp}/${playerPokemon.stats.hp} Lv.${playerPokemon.level}`;
+                }
+                
+                // Обновляем сообщение
+                const messageElement = document.getElementById('gym-battle-message');
+                if (this.battleEnded) {
+                    messageElement.textContent = 'Битва завершена!';
+                } else {
+                    messageElement.textContent = this.turn === 'player' ? 'Ваш ход!' : 'Ход лидера спортзала!';
+                }
+            }
+            
+            updateTeamDisplay() {
+                const teamDisplay = document.getElementById('team-display');
+                if (!teamDisplay) return;
+                
+                teamDisplay.innerHTML = '';
+                
+                this.playerTeam.forEach((pokemon, index) => {
+                    const pokemonData = getPokemonData(pokemon.id);
+                    const hpPercent = (pokemon.currentHp / pokemon.stats.hp) * 100;
+                    const isFainted = pokemon.currentHp <= 0;
+                    const isActive = index === this.currentPlayerPokemon;
+                    
+                    const teamMember = document.createElement('div');
+                    teamMember.className = `team-member ${isActive ? 'active' : ''} ${isFainted ? 'fainted' : ''}`;
+                    teamMember.onclick = () => this.switchPokemon(index);
+                    
+                    teamMember.innerHTML = `
+                        <img src="images/pokemons/${pokemon.id}.png" alt="${pokemonData?.name}" onerror="this.style.display='none'">
+                        <div class="team-member-health">
+                            <div class="team-member-health-fill" style="width: ${hpPercent}%"></div>
+                        </div>
+                    `;
+                    
+                    teamDisplay.appendChild(teamMember);
+                });
+            }
+            
+            updateActionButtons() {
+                const actionButtons = document.getElementById('gym-action-buttons');
+                if (!actionButtons || this.battleEnded) return;
+                
+                const playerPokemon = this.playerTeam[this.currentPlayerPokemon];
+                const pokemonData = getPokemonData(playerPokemon.id);
+                
+                let buttonsHTML = '';
+                
+                // Кнопки атак
+                pokemonData?.moves?.forEach((move, index) => {
+                    const ppLeft = playerPokemon.movePP?.[move.name] || move.pp;
+                    const canUse = ppLeft > 0 && !this.battleEnded;
+                    
+                    buttonsHTML += `
+                        <button class="gym-battle-btn attack" onclick="gymBattle.useMove(${index})" ${!canUse ? 'disabled' : ''}>
+                            ${move.name}<br>
+                            <small>${move.type} • ${move.power || '--'} • PP: ${ppLeft}/${move.pp}</small>
+                        </button>
+                    `;
+                });
+                
+                // Дополнительные кнопки
+                buttonsHTML += `
+                    <button class="gym-battle-btn item" onclick="gymBattle.useItem()">
+                        Предмет<br>
+                        <small>Использовать предмет</small>
+                    </button>
+                    <button class="gym-battle-btn" onclick="gymBattle.switchPokemonMenu()">
+                        Смена<br>
+                        <small>Сменить покемона</small>
+                    </button>
+                    <button class="gym-battle-btn" onclick="gymBattle.runAway()">
+                        Сбежать<br>
+                        <small>Покинуть битву</small>
+                    </button>
+                `;
+                
+                actionButtons.innerHTML = buttonsHTML;
+            }
+            
+            useMove(moveIndex) {
+                if (this.turn !== 'player' || this.battleEnded) return;
+                
+                const playerPokemon = this.playerTeam[this.currentPlayerPokemon];
+                const leaderPokemon = this.leaderTeam[this.currentLeaderPokemon];
+                const pokemonData = getPokemonData(playerPokemon.id);
+                const move = pokemonData?.moves?.[moveIndex];
+                
+                if (!move) return;
+                
+                // Проверка PP
+                if (playerPokemon.movePP[move.name] <= 0) {
+                    this.addLog('Нет PP для этой атаки!', 'player');
+                    return;
+                }
+                
+                // Использование PP
+                playerPokemon.movePP[move.name]--;
+                
+                // Расчет урона
+                const effectiveness = getTypeEffectiveness(move.type, getPokemonData(leaderPokemon.id)?.type || []);
+                const damage = this.calculateDamage(move, playerPokemon, leaderPokemon, effectiveness);
+                
+                // Применение урона
+                leaderPokemon.currentHp = Math.max(0, leaderPokemon.currentHp - damage);
+                
+                // Логирование
+                this.addLog(`${pokemonData.name} использует ${move.name}!`, 'player');
+                
+                const effectivenessInfo = getEffectivenessText(effectiveness);
+                if (effectivenessInfo.text) {
+                    this.addLog(effectivenessInfo.text, 'player');
+                }
+                
+                // Проверка победы над текущим покемоном лидера
+                if (leaderPokemon.currentHp <= 0) {
+                    leaderPokemon.currentHp = 0;
+                    this.addLog(`Покемон лидера повержен!`, 'player');
+                    
+                    // Проверяем, остались ли покемоны у лидера
+                    const nextPokemon = this.getNextLeaderPokemon();
+                    if (nextPokemon !== -1) {
+                        this.currentLeaderPokemon = nextPokemon;
+                        this.addLog(`Лидер отправляет следующего покемона!`, 'leader');
+                    } else {
+                        this.endBattle('win');
+                        return;
+                    }
+                }
+                
+                this.updateUI();
+                
+                // Ход лидера
+                this.turn = 'leader';
+                setTimeout(() => this.leaderTurn(), 1500);
+            }
+            
+            leaderTurn() {
+                if (this.battleEnded) return;
+                
+                const leaderPokemon = this.leaderTeam[this.currentLeaderPokemon];
+                const playerPokemon = this.playerTeam[this.currentPlayerPokemon];
+                const pokemonData = getPokemonData(leaderPokemon.id);
+                
+                // Лидер выбирает случайную атаку
+                const availableMoves = pokemonData?.moves?.filter(move => 
+                    !leaderPokemon.movePP || leaderPokemon.movePP[move.name] > 0
+                ) || [];
+                
+                if (availableMoves.length === 0) {
+                    this.addLog(`${pokemonData.name} не может атаковать!`, 'leader');
+                    this.turn = 'player';
+                    this.updateUI();
+                    return;
+                }
+                
+                const move = availableMoves[Math.floor(Math.random() * availableMoves.length)];
+                const effectiveness = getTypeEffectiveness(move.type, getPokemonData(playerPokemon.id)?.type || []);
+                const damage = this.calculateDamage(move, leaderPokemon, playerPokemon, effectiveness);
+                
+                // Применение урона
+                playerPokemon.currentHp = Math.max(0, playerPokemon.currentHp - damage);
+                
+                // Логирование
+                this.addLog(`Покемон лидера использует ${move.name}!`, 'leader');
+                
+                const effectivenessInfo = getEffectivenessText(effectiveness);
+                if (effectivenessInfo.text) {
+                    this.addLog(effectivenessInfo.text, 'leader');
+                }
+                
+                // Проверка поражения текущего покемона игрока
+                if (playerPokemon.currentHp <= 0) {
+                    playerPokemon.currentHp = 0;
+                    this.addLog(`${getPokemonData(playerPokemon.id)?.name} повержен!`, 'defeat');
+                    
+                    // Проверяем, остались ли покемоны у игрока
+                    const nextPokemon = this.getNextPlayerPokemon();
+                    if (nextPokemon !== -1) {
+                        this.currentPlayerPokemon = nextPokemon;
+                        this.addLog(`Отправляем следующего покемона!`, 'player');
+                    } else {
+                        this.endBattle('lose');
+                        return;
+                    }
+                }
+                
+                this.updateUI();
+                this.turn = 'player';
+            }
+            
+            calculateDamage(move, attacker, defender, effectiveness) {
+                if (move.power === 0) return 0;
+                
+                const level = attacker.level;
+                const isSpecial = move.category === 'special';
+                const attack = isSpecial ? attacker.stats.specialAttack : attacker.stats.attack;
+                const defense = isSpecial ? defender.stats.specialDefense : defender.stats.defense;
+                
+                let damage = Math.floor((2 * level + 10) / 250 * (attack / defense) * move.power + 2);
+                damage = Math.floor(damage * effectiveness);
+                damage = Math.floor(damage * (0.85 + Math.random() * 0.15));
+                
+                if (Math.random() < 0.0625) {
+                    damage = Math.floor(damage * 1.5);
+                    this.addLog('Критический удар!', attacker === this.playerTeam[this.currentPlayerPokemon] ? 'player' : 'leader');
+                }
+                
+                return Math.max(1, damage);
+            }
+            
+            getNextLeaderPokemon() {
+                for (let i = this.currentLeaderPokemon + 1; i < this.leaderTeam.length; i++) {
+                    if (this.leaderTeam[i].currentHp > 0) {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+            
+            getNextPlayerPokemon() {
+                for (let i = 0; i < this.playerTeam.length; i++) {
+                    if (this.playerTeam[i].currentHp > 0 && i !== this.currentPlayerPokemon) {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+            
+            switchPokemon(newIndex) {
+                if (this.turn !== 'player' || this.battleEnded) return;
+                
+                const newPokemon = this.playerTeam[newIndex];
+                if (!newPokemon || newPokemon.currentHp <= 0 || newIndex === this.currentPlayerPokemon) {
+                    return;
+                }
+                
+                this.currentPlayerPokemon = newIndex;
+                this.addLog(`Отправляем ${getPokemonData(newPokemon.id)?.name}!`, 'player');
+                
+                this.updateUI();
+                
+                // После смены покемона - ход лидера
+                this.turn = 'leader';
+                setTimeout(() => this.leaderTurn(), 1000);
+            }
+            
+            switchPokemonMenu() {
+                // Показываем меню смены покемона
+                this.addLog('Выберите покемона для смены!', 'player');
+            }
+            
+            useItem() {
+                if (this.turn !== 'player' || this.battleEnded) return;
+                
+                // Показываем меню предметов
+                this.showItemMenu();
+            }
+            
+            showItemMenu() {
+                // Создаем модальное окно с предметами
+                const itemModal = document.createElement('div');
+                itemModal.className = 'npc-interaction';
+                itemModal.innerHTML = `
+                    <div class="npc-header">
+                        <h3>Выберите предмет</h3>
+                    </div>
+                    <div class="npc-dialogue">
+                        Доступные предметы для использования в битве:
+                    </div>
+                    <div class="npc-options">
+                        <button class="btn btn-primary" onclick="gymBattle.useHealingItem('potion')">
+                            Зелье (${gameInventory.items.healing.potion})
+                        </button>
+                        <button class="btn btn-primary" onclick="gymBattle.useHealingItem('superPotion')">
+                            Суперзелье (${gameInventory.items.healing.superPotion})
+                        </button>
+                        <button class="btn btn-secondary" onclick="this.parentElement.parentElement.parentElement.remove()">
+                            Отмена
+                        </button>
+                    </div>
+                `;
+                
+                // Удаляем старый диалог если есть
+                const oldModal = document.querySelector('.npc-interaction');
+                if (oldModal) {
+                    oldModal.remove();
+                }
+                
+                document.body.appendChild(itemModal);
+            }
+            
+            useHealingItem(item) {
+                const playerPokemon = this.playerTeam[this.currentPlayerPokemon];
+                const healAmount = {
+                    potion: 20,
+                    superPotion: 50,
+                    hyperPotion: 200
+                }[item] || 20;
+                
+                if (gameInventory.useItem('healing', item)) {
+                    const newHp = Math.min(
+                        playerPokemon.stats.hp,
+                        playerPokemon.currentHp + healAmount
+                    );
+                    playerPokemon.currentHp = newHp;
+                    
+                    this.addLog(`Использовано ${item}. Восстановлено HP!`, 'player');
+                    this.updateUI();
+                    
+                    // Закрываем модальное окно
+                    const itemModal = document.querySelector('.npc-interaction');
+                    if (itemModal) {
+                        itemModal.remove();
+                    }
+                    
+                    // После использования предмета - ход лидера
+                    this.turn = 'leader';
+                    setTimeout(() => this.leaderTurn(), 1000);
+                }
+            }
+            
+            runAway() {
+                if (confirm('Вы уверены, что хотите сбежать из битвы?')) {
+                    this.addLog('Вы сбежали из спортзала!', 'player');
+                    setTimeout(() => {
+                        window.location.href = 'map.html';
+                    }, 2000);
+                }
+            }
+            
+            endBattle(result) {
+                this.battleEnded = true;
+                this.turn = 'none';
+                
+                if (result === 'win') {
+                    this.addLog(`Победа! Вы победили лидера ${this.leader.name}!`, 'victory');
+                    this.giveReward();
+                    this.showVictoryScreen();
+                } else {
+                    this.addLog(`Поражение! Лидер ${this.leader.name} победил!`, 'defeat');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'map.html';
+                    }, 3000);
+                }
+                
+                this.updateUI();
+                this.savePlayerProgress();
+            }
+            
+            giveReward() {
+                const gameData = JSON.parse(localStorage.getItem('pokemonGameData') || '{}');
+                
+                // Опыт
+                const expGain = this.leader.reward?.exp || 1000;
+                this.playerTeam.forEach(pokemon => {
+                    if (pokemon.currentHp > 0) {
+                        pokemon.experience += expGain;
+                        
+                        // Проверка повышения уровня
+                        const expForNextLevel = pokemon.level * 100;
+                        if (pokemon.experience >= expForNextLevel) {
+                            pokemon.level++;
+                            pokemon.exper

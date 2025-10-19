@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Покемон Мир - Добро пожаловать!</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <div class="logo"></div>
+                <span>Покемон Мир</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="active">Главная</a></li>
+                <li><a href="map.html">Карта</a></li>
+                <li><a href="pokedex.html">Покедекс</a></li>
+                <li><a href="chat.html">Чат</a></li>
+                <li><a href="auth.html" class="btn-login">Войти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <section class="hero-banner">
+            <div class="banner-content">
+                <h1>Добро пожаловать в мир Покемонов!</h1>
+                <p>Исследуй огромный мир, лови покемонов, сражайся с другими тренерами и общайся с друзьями!</p>
+                <div class="cta-buttons">
+                    <a href="auth.html" class="btn btn-primary">Начать путешествие</a>
+                    <a href="#features" class="btn btn-secondary">Узнать больше</a>
+                </div>
+            </div>
+            <div class="banner-pokemons">
+                <div class="pokemon-card">
+                    <img src="images/pokemons/pikachu.png" alt="Pikachu" class="pokemon-img" onerror="this.style.display='none'">
+                    <span>Пикачу</span>
+                </div>
+                <div class="pokemon-card">
+                    <img src="images/pokemons/charmander.png" alt="Charmander" class="pokemon-img" onerror="this.style.display='none'">
+                    <span>Чармандер</span>
+                </div>
+                <div class="pokemon-card">
+                    <img src="images/pokemons/squirtle.png" alt="Squirtle" class="pokemon-img" onerror="this.style.display='none'">
+                    <span>Сквиртл</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features-section">
+            <h2>Возможности игры</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🗺️</div>
+                    <h3>Исследуй мир</h3>
+                    <p>Путешествуй по разным локациям и находи редких покемонов</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚔️</div>
+                    <h3>Сражайся</h3>
+                    <p>Бросай вызов другим тренерам и побеждай в эпических битвах</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3>Общайся</h3>
+                    <p>Общайся с другими игроками в реальном времени</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2023 Покемон Мир. Все права защищены.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

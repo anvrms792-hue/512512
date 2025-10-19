@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Локация - Покемон Мир</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .location-container {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+        
+        .location-view {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+        
+        .location-scene {
+            min-height: 300px;
+            background: var(--bg-primary);
+            border-radius: var(--border-radius);
+            margin: 2rem 0;
+            padding: 2rem;
+            position: relative;
+            border: 1px solid var(--border-light);
+        }
+        
+        .npc {
+            position: absolute;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .npc-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+            margin: 0 auto 0.5rem;
+            border: 3px solid var(--accent-color);
+        }
+        
+        .professor-oak-npc {
+            top: 50px;
+            left: 50px;
+        }
+        
+        .wild-pokemon-area {
+            position: absolute;
+            bottom: 50px;
+            right: 50px;
+        }
+        
+        .location-navigation {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .location-sidebar {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            height: fit-content;
+        }
+        
+        .players-list, .location-pokemons {
+            margin-bottom: 2rem;
+        }
+        
+        .player-in-location, .pokemon-in-location {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-primary);
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+        }
+        
+        .player-avatar-small {
+            width: 32px;
+            height: 32px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+        }
+        
+        @media (max-width: 768px) {
+            .location-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .location-navigation {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <div class="logo"></div>
+                <span>Покемон Мир</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="map.html">Карта</a></li>
+                <li><a href="pokedex.html">Покедекс</a></li>
+                <li><a href="profile.html">Профиль</a></li>
+                <li><a href="chat.html">Чат</a></li>
+                <li><a href="auth.html" class="btn-login" onclick="logout()">Выйти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="location-container">
+            <div class="location-view">
+                <h1 id="location-name">Деревня Паллет</h1>
+                <div class="location-scene" id="location-scene">
+                    <div class="npc professor-oak-npc">
+                        <div class="npc-avatar"></div>
+                        <span>Профессор Оук</span>
+                    </div>
+                    <div class="wild-pokemon-area">
+                        <button class="btn btn-primary" onclick="startPokemonSearch()">Искать покемонов</button>
+                    </div>
+                </div>
+                
+                <div class="location-navigation">
+                    <button class="btn btn-secondary" onclick="goToMap()">Вернуться на карту</button>
+                    <button class="btn btn-secondary" onclick="moveToLocation('north')">Север</button>
+                    <button class="btn btn-secondary" onclick="moveToLocation('south')">Юг</button>
+                    <button class="btn btn-secondary" onclick="moveToLocation('east')">Восток</button>
+                    <button class="btn btn-secondary" onclick="moveToLocation('west')">Запад</button>
+                </div>
+            </div>
+            
+            <div class="location-sidebar">
+                <h3>Игроки в локации</h3>
+                <div class="players-list">
+                    <div class="player-in-location">
+                        <div class="player-avatar-small"></div>
+                        <span>Тренер Алекс</span>
+                    </div>
+                    <div class="player-in-location">
+                        <div class="player-avatar-small"></div>
+                        <span>Тренер Мария</span>
+                    </div>
+                </div>
+                
+                <h3>Покемоны в локации</h3>
+                <div class="location-pokemons">
+                    <div class="pokemon-in-location">
+                        <img src="images/pokemons/pikachu.png" alt="Pikachu" class="pokemon-img-small" onerror="this.style.display='none'">
+                        <span>Пикачу</span>
+                    </div>
+                    <div class="pokemon-in-location">
+                        <img src="images/pokemons/caterpie.png" alt="Caterpie" class="pokemon-img-small" onerror="this.style.display='none'">
+                        <span>Кэтерпи</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2023 Покемон Мир. Все права защищены.</p>
+    </footer>
+
+    <script src="js/pokemon-data.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

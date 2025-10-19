@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Крафтинг - Покемон Мир</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <div class="logo"></div>
+                <span>Покемон Мир</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="map.html">Карта</a></li>
+                <li><a href="pokedex.html">Покедекс</a></li>
+                <li><a href="profile.html">Профиль</a></li>
+                <li><a href="crafting.html" class="active">Крафт</a></li>
+                <li><a href="daycare.html">Детский сад</a></li>
+                <li><a href="chat.html">Чат</a></li>
+                <li><a href="auth.html" class="btn-login" onclick="logout()">Выйти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="crafting-station">
+            <h1>🛠️ Станция Крафта</h1>
+            <p class="text-center">Создавайте полезные предметы из собранных материалов!</p>
+            
+            <div class="materials-section">
+                <h3>Ваши материалы:</h3>
+                <div class="materials-grid" id="materials-grid">
+                    <!-- Материалы загружаются через JS -->
+                </div>
+            </div>
+            
+            <div class="crafting-section">
+                <h3>Доступные рецепты:</h3>
+                <div class="crafting-recipes" id="crafting-recipes">
+                    <!-- Рецепты загружаются через JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2023 Покемон Мир. Все права защищены.</p>
+    </footer>
+
+    <script src="js/enhanced-inventory.js"></script>
+    <script src="js/enhanced-game.js"></script>
+    <script>
+        class CraftingUI {
+            constructor() {
+                this.init();
+            }
+            
+            init() {
+                this.loadMaterials();
+                this.loadRecipes();
+            }
+            
+            loadMaterials() {
+                const materialsGrid = document.getElementById('materials-grid');
+                if (!materialsGrid) return;
+                
+                const materials = gameInventory.items.crafting;
+                materialsGrid.innerHTML = '';
+                
+                for (const [material, quantity] of Object.entries(materials)) {
+                    const materialElement = document.createElement('div');
+                    materialElement.className = 'material-item';
+                    materialElement.innerHTML = `
+                        <div class="material-info">
+                            <span class="material-name">${this.getMaterialName(material)}</span>
+                            <span class="material-quantity">${quantity} шт.</span>
+                        </div>
+                    `;
+                    materialsGrid.appendChild(materialElement);
+                }
+            }
+            
+            loadRecipes() {
+                const recipesContainer = document.getElementById('crafting-recipes');
+                if (!recipesContainer) return;
+                
+                const recipes = gameInventory.getCraftingRecipes();
+                recipesContainer.innerHTML = '';
+                
+                for (const [recipeId, recipe] of Object.entries(recipes)) {
+                    const canCraft = gameInventory.canCraft(recipeId);
+                    const recipeElement = document.createElement('div');
+                    recipeElement.className = `recipe ${canCraft ? 'craftable' : 'uncraftable'}`;
+                    
+                    let ingredientsHTML = '';
+                    recipe.ingredients.forEach(ingredient => {
+                        const hasEnough = gameInventory.hasCraftingMaterial(ingredient.material, ingredient.quantity);
+                        ingredientsHTML += `
+                            <div class="ingredient ${hasEnough ? 'has-enough' : 'not-enough'}">
+                                <span>${this.getMaterialName(ingredient.material)}</span>
+                                <span>${ingredient.quantity}</span>
+                            </div>
+                        `;
+                    });
+                    
+                    recipeElement.innerHTML = `
+                        <h4>${recipe.name}</h4>
+                        <div class="ingredients">
+                            ${ingredientsHTML}
+                        </div>
+                        <div class="recipe-result">
+                            <span>Результат: ${gameInventory.getItemDisplayName(recipe.result.item)} ×${recipe.result.quantity}</span>
+                        </div>
+                        <button class="btn btn-primary" onclick="craftingUI.craftItem('${recipeId}')" 
+                                ${canCraft ? '' : 'disabled'}>
+                            ${canCraft ? 'Создать' : 'Недостаточно материалов'}
+                        </button>
+                    `;
+                    
+                    recipesContainer.appendChild(recipeElement);
+                }
+            }
+            
+            craftItem(recipeId) {
+                if (gameInventory.craftItem(recipeId)) {
+                    this.loadMaterials();
+                    this.loadRecipes();
+                }
+            }
+            
+            getMaterialName(material) {
+                const names = {
+                    'iron': 'Железо',
+                    'herb': 'Трава',
+                    'berry': 'Ягода',
+                    'honey': 'Мед',
+                    'pearl': 'Жемчуг',
+                    'rare-berry': 'Редкая Ягода',
+                    'normal': 'Покебол'
+                };
+                return names[material] || material;
+            }
+        }
+        
+        // Инициализация крафтинга
+        const craftingUI = new CraftingUI();
+    </script>
+    
+    <style>
+        .materials-section {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-light);
+        }
+        
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .material-item {
+            background: var(--bg-primary);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            text-align: center;
+        }
+        
+        .material-name {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .material-quantity {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .crafting-section {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-light);
+        }
+        
+        .recipe {
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .recipe.craftable {
+            border-color: var(--success-color);
+        }
+        
+        .recipe.uncraftable {
+            opacity: 0.7;
+        }
+        
+        .recipe h4 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+        
+        .ingredients {
+            margin: 1rem 0;
+        }
+        
+        .ingredient {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: var(--border-radius-sm);
+            background: var(--bg-card);
+        }
+        
+        .ingredient.has-enough {
+            border-left: 3px solid var(--success-color);
+        }
+        
+        .ingredient.not-enough {
+            border-left: 3px solid var(--error-color);
+            opacity: 0.6;
+        }
+        
+        .recipe-result {
+            margin: 1rem 0;
+            padding: 0.75rem;
+            background: var(--bg-card);
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            text-align: center;
+        }
+    </style>
+</body>
+</html>

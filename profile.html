@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль - Покемон Мир</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .profile-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .trainer-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            text-align: center;
+        }
+        
+        .trainer-avatar {
+            margin-bottom: 1.5rem;
+        }
+        
+        .avatar-large {
+            width: 80px;
+            height: 80px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+            margin: 0 auto;
+            border: 4px solid var(--accent-color);
+        }
+        
+        .trainer-title {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .trainer-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-primary);
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .progress-section {
+            margin-top: 1.5rem;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--border-light);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+        
+        .inventory-container, .team-container {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-badge {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .inventory-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .inventory-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.75rem;
+        }
+        
+        .inventory-item {
+            padding: 1rem;
+            background: var(--bg-primary);
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .inventory-item:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-color);
+        }
+        
+        .inventory-item span {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .inventory-item small {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .pokemon-team-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-light);
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .pokemon-team-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .pokemon-team-card.empty-slot {
+            background: var(--bg-primary);
+            border-style: dashed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            color: var(--text-light);
+        }
+        
+        .empty-slot-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .team-health-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--border-light);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        
+        .team-health-fill {
+            height: 100%;
+            background: var(--success-color);
+            transition: width 0.3s ease;
+        }
+        
+        .team-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .team-actions .btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .trainer-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .inventory-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <div class="logo"></div>
+                <span>Покемон Мир</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="map.html">Карта</a></li>
+                <li><a href="pokedex.html">Покедекс</a></li>
+                <li><a href="profile.html" class="active">Профиль</a></li>
+                <li><a href="chat.html">Чат</a></li>
+                <li><a href="auth.html" class="btn-login" onclick="logout()">Выйти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="profile-container">
+            <div class="profile-header">
+                <h1>Профиль тренера</h1>
+                <button class="btn btn-secondary" onclick="editProfile()">Редактировать</button>
+            </div>
+            
+            <div class="profile-grid">
+                <!-- Карточка тренера -->
+                <div class="profile-section">
+                    <div class="trainer-card">
+                        <div class="trainer-avatar">
+                            <div class="avatar-large"></div>
+                        </div>
+                        <div class="trainer-info">
+                            <h2 id="trainer-name">Тренер</h2>
+                            <p class="trainer-title">Начинающий покемоновод</p>
+                            
+                            <div class="trainer-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="trainer-level">1</div>
+                                    <div class="stat-label">Уровень</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="pokemon-caught">1</div>
+                                    <div class="stat-label">Поймано</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="battles-won">0</div>
+                                    <div class="stat-label">Победы</div>
+                                </div>
+                            </div>
+                            
+                            <div class="progress-section">
+                                <div class="progress-label">
+                                    <span>Опыт до след. уровня</span>
+                                    <span id="exp-progress">0/100</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="exp-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Инвентарь -->
+                <div class="profile-section">
+                    <div class="inventory-container">
+                        <div class="section-header">
+                            <h2>🎒 Инвентарь</h2>
+                            <span class="section-badge" id="total-items">12 предметов</span>
+                        </div>
+                        
+                        <div class="inventory-sections">
+                            <div class="inventory-section">
+                                <h3>📦 Покеболы</h3>
+                                <div class="inventory-grid">
+                                    <div class="inventory-item">
+                                        <span class="item-name">Покебол</span>
+                                        <span class="item-count" id="pokeball-count">10</span>
+                                    </div>
+                                    <div class="inventory-item">
+                                        <span class="item-name">Супербол</span>
+                                        <span class="item-count" id="greatball-count">3</span>
+                                    </div>
+                                    <div class="inventory-item">
+                                        <span class="item-name">Ультрабол</span>
+                                        <span class="item-count" id="ultraball-count">1</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="inventory-section">
+                                <h3>💊 Лечение</h3>
+                                <div class="inventory-grid">
+                                    <div class="inventory-item">
+                                        <span class="item-name">Зелье</span>
+                                        <span class="item-count" id="potion-count">5</span>
+                                    </div>
+                                    <div class="inventory-item">
+                                        <span class="item-name">Суперзелье</span>
+                                        <span class="item-count" id="super-potion-count">2</span>
+                                    </div>
+                                    <div class="inventory-item">
+                                        <span class="item-name">Гиперзелье</span>
+                                        <span class="item-count" id="hyper-potion-count">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="inventory-section">
+                                <h3>🎯 Статусы</h3>
+                                <div class="inventory-grid">
+                                    <div class="inventory-item">
+                                        <span class="item-name">Антидот</span>
+                                        <span class="item-count" id="antidote-count">3</span>
+                                    </div>
+                                    <div class="inventory-item">
+                                        <span class="item-name">Парализа-Хил</span>
+                                        <span class="item-count" id="paralyze-heal-count">3</span>
+                                    </div>
+                                    <div class="inventory-item">
+                                        <span class="item-name">Пробуждение</span>
+                                        <span class="item-count" id="awaken-count">3</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Команда покемонов -->
+            <div class="team-container">
+                <div class="section-header">
+                    <h2>👥 Команда покемонов</h2>
+                    <span class="section-badge" id="team-count">1/6 покемонов</span>
+                </div>
+                
+                <div class="team-grid" id="team-display">
+                    <!-- Команда загрузится через JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2023 Покемон Мир. Все права защищены.</p>
+    </footer>
+
+    <script src="js/pokemon-data.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

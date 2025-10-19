@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карта мира - Покемон Мир</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <div class="logo"></div>
+                <span>Покемон Мир</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="map.html" class="active">Карта</a></li>
+                <li><a href="pokedex.html">Покедекс</a></li>
+                <li><a href="profile.html">Профиль</a></li>
+                <li><a href="crafting.html">Крафт</a></li>
+                <li><a href="daycare.html">Детский сад</a></li>
+                <li><a href="chat.html">Чат</a></li>
+                <li><a href="auth.html" class="btn-login" onclick="logout()">Выйти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Индикаторы погоды и времени -->
+    <div class="weather-indicator" id="weather-display">
+        <div class="weather-info">
+            <span class="weather-icon">☀️</span>
+            <span class="weather-text">Ясно</span>
+        </div>
+    </div>
+    
+    <div class="time-display" id="time-display">
+        <div class="time-info">
+            <span class="time-icon">🌞</span>
+            <span class="time-text">День</span>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div class="map-container">
+            <h1>Карта региона Канто</h1>
+            
+            <div class="world-map">
+                <!-- Старые локации -->
+                <div class="location pallet-town" data-location="pallet-town">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Деревня Паллет</span>
+                </div>
+                
+                <div class="location viridian-forest" data-location="viridian-forest">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Лес Вердиант</span>
+                </div>
+                
+                <div class="location pewter-city" data-location="pewter-city">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Город Пьютер</span>
+                </div>
+                
+                <div class="location cerulean-city" data-location="cerulean-city">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Город Сериулан</span>
+                </div>
+                
+                <!-- Новые локации -->
+                <div class="location viridian-city" data-location="viridian-city">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Город Вердиан</span>
+                </div>
+                
+                <div class="location mt-moon" data-location="mt-moon">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Луна Гора</span>
+                </div>
+                
+                <div class="location cerulean-cave" data-location="cerulean-cave">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Пещера Сериулан</span>
+                </div>
+                
+                <div class="location saffron-city" data-location="saffron-city">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Город Шафрон</span>
+                </div>
+                
+                <div class="location lavender-town" data-location="lavender-town">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Лавандер Таун</span>
+                </div>
+                
+                <div class="location celadon-city" data-location="celadon-city">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Город Селадон</span>
+                </div>
+                
+                <div class="location fuchsia-city" data-location="fuchsia-city">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Город Фуксия</span>
+                </div>
+                
+                <div class="location cinnabar-island" data-location="cinnabar-island">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Остров Синнабар</span>
+                </div>
+                
+                <div class="location indigo-plateau" data-location="indigo-plateau">
+                    <div class="location-marker"></div>
+                    <span class="location-name">Индиго Плато</span>
+                </div>
+                
+                <!-- Аватар игрока -->
+                <div class="player-avatar" id="player-avatar">
+                    <div class="avatar"></div>
+                </div>
+            </div>
+            
+            <div class="map-info">
+                <h3>Текущая локация: <span id="current-location">Деревня Паллет</span></h3>
+                <div class="location-actions">
+                    <button class="btn btn-primary" onclick="enterLocation()">Перейти в локацию</button>
+                    <button class="btn btn-secondary" onclick="startPokemonSearch()">Искать покемонов</button>
+                    <button class="btn btn-secondary" onclick="startFishing()">Рыбачить</button>
+                    <button class="btn btn-secondary" onclick="showNPCs()">Поговорить с NPC</button>
+                </div>
+                
+                <!-- NPC в локации -->
+                <div class="location-npcs" id="location-npcs" style="display: none; margin-top: 1rem;">
+                    <h4>Персонажи в локации:</h4>
+                    <div class="npc-list" id="npc-list">
+                        <!-- NPC загружаются через JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2023 Покемон Мир. Все права защищены.</p>
+    </footer>
+
+    <script src="js/pokemon-data.js"></script>
+    <script src="js/npc-system.js"></script>
+    <script src="js/enhanced-inventory.js"></script>
+    <script src="js/enhanced-game.js"></script>
+    <script>
+        // Функции для работы с NPC
+        function showNPCs() {
+            const npcList = document.getElementById('npc-list');
+            const npcContainer = document.getElementById('location-npcs');
+            
+            if (!npcList || !npcContainer) return;
+            
+            const currentLocation = gameEngine.currentLocation;
+            const npcs = gameEngine.getLocationNPCs(currentLocation);
+            
+            if (npcs.length === 0) {
+                game.showNotification('В этой локации нет NPC', 'info');
+                return;
+            }
+            
+            npcList.innerHTML = '';
+            
+            npcs.forEach(npc => {
+                const npcElement = document.createElement('div');
+                npcElement.className = 'npc-item';
+                npcElement.innerHTML = `
+                    <div class="npc-info">
+                        <span class="npc-sprite">${npc.sprite}</span>
+                        <span class="npc-name">${npc.name}</span>
+                        ${npc.quest && !npcSystem.quests[npc.id] ? '<span class="quest-indicator"></span>' : ''}
+                    </div>
+                    <button class="btn btn-primary" onclick="gameEngine.showNPCInteraction(${JSON.stringify(npc).replace(/"/g, '&quot;')}, '${currentLocation}')">
+                        Поговорить
+                    </button>
+                `;
+                npcList.appendChild(npcElement);
+            });
+            
+            npcContainer.style.display = 'block';
+        }
+        
+        function startFishing() {
+            const currentLocation = gameEngine.currentLocation;
+            const wildPokemon = gameEngine.startFishing(currentLocation);
+            
+            if (wildPokemon) {
+                game.showNotification(`Пойман покемон! Начинается битва...`, 'success');
+                
+                // Сохраняем дикого покемона для битвы
+                localStorage.setItem('wildPokemon', JSON.stringify(wildPokemon));
+                
+                // Через 2 секунды переходим к битве
+                setTimeout(() => {
+                    window.location.href = 'battle.html';
+                }, 2000);
+            }
+        }
+        
+        // Обновляем отображение погоды при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            gameEngine.updateWeatherDisplay();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Битва - Покемон Мир</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .battle-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--bg-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .battle-container {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+            border: 1px solid var(--border-light);
+        }
+        
+        .battle-field {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: var(--bg-primary);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-light);
+            position: relative;
+        }
+        
+        .enemy-pokemon, .player-pokemon {
+            text-align: center;
+        }
+        
+        .pokemon-info {
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+        }
+        
+        .pokemon-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .health-bar {
+            width: 120px;
+            height: 8px;
+            background: var(--border-light);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem auto;
+        }
+        
+        .health-fill {
+            height: 100%;
+            background: var(--success-color);
+            transition: width 0.3s ease;
+        }
+        
+        .pokemon-info span {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .battle-message {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .battle-actions {
+            margin-top: 2rem;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+        
+        .battle-btn {
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            text-align: center;
+        }
+        
+        .battle-btn:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+        
+        .battle-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .battle-log {
+            max-height: 200px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            margin-top: 1.5rem;
+        }
+        
+        .log-entry {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .log-entry.victory {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+        
+        .log-entry.defeat {
+            color: var(--error-color);
+            font-weight: 600;
+        }
+        
+        .log-entry.critical {
+            color: var(--warning-color);
+            font-weight: 600;
+        }
+        
+        .log-entry.experience {
+            color: var(--info-color);
+            font-weight: 500;
+        }
+        
+        .log-entry.level-up {
+            color: #9C27B0;
+            font-weight: 600;
+        }
+        
+        .log-entry.super-effective {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+        
+        .log-entry.not-very-effective {
+            color: var(--error-color);
+            font-weight: 600;
+        }
+        
+        .log-entry.no-effect {
+            color: var(--text-light);
+            font-style: italic;
+        }
+        
+        .pokeball-throw {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            font-size: 3rem;
+            animation: throwBall 1.5s ease-in-out;
+            z-index: 100;
+        }
+        
+        @keyframes throwBall {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -150%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+        
+        @media (max-width: 768px) {
+            .battle-field {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="battle-page">
+    <div class="battle-container">
+        <div class="battle-field">
+            <div class="enemy-pokemon">
+                <img src="images/pokemons/pikachu.png" alt="Enemy Pokemon" class="pokemon-battle-img" id="enemy-pokemon-img" onerror="this.style.display='none'">
+                <div class="pokemon-info">
+                    <h3>Покемон</h3>
+                    <div class="health-bar">
+                        <div class="health-fill" style="width: 100%"></div>
+                    </div>
+                    <span>HP: ??/??</span>
+                </div>
+            </div>
+            
+            <div class="battle-message" id="battle-message">
+                Начало битвы!
+            </div>
+            
+            <div class="player-pokemon">
+                <img src="images/pokemons/pikachu.png" alt="Player Pokemon" class="pokemon-battle-img" id="player-pokemon-img" onerror="this.style.display='none'">
+                <div class="pokemon-info">
+                    <h3>Покемон</h3>
+                    <div class="health-bar">
+                        <div class="health-fill" style="width: 100%"></div>
+                    </div>
+                    <span>HP: ??/??</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="battle-actions">
+            <div class="action-buttons" id="action-buttons">
+                <!-- Кнопки атак загрузятся через JS -->
+            </div>
+        </div>
+        
+        <div class="battle-log" id="battle-log">
+            <div class="log-entry">Битва началась!</div>
+        </div>
+    </div>
+
+    <script src="js/pokemon-data.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/battle.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

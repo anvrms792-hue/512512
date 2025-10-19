@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Покедекс - Покемон Мир</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .pokedex-container {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .pokedex-stats {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+        
+        .search-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-controls input,
+        .search-controls select {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            font-size: 0.9rem;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            min-width: 200px;
+        }
+        
+        .search-controls input:focus,
+        .search-controls select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+        
+        .pokedex-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .pokemon-entry {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .pokemon-entry:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .pokemon-entry.caught {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .pokemon-entry.unknown {
+            background: var(--bg-primary);
+            border-left: 4px solid var(--border-color);
+        }
+        
+        .pokemon-silhouette {
+            width: 80px;
+            height: 80px;
+            background: var(--border-light);
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+        
+        .pokemon-silhouette::before {
+            content: "?";
+            font-size: 1.5rem;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-light);
+        }
+        
+        .type-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0.25rem;
+            color: white;
+        }
+        
+        .type-badge.electric { background: #f1c40f; color: #2c3e50; }
+        .type-badge.fire { background: #e74c3c; }
+        .type-badge.water { background: #3498db; }
+        .type-badge.grass { background: #27ae60; }
+        .type-badge.bug { background: #8bc34a; color: #2c3e50; }
+        .type-badge.normal { background: #95a5a6; }
+        .type-badge.flying { background: #9b59b6; }
+        .type-badge.poison { background: #8e44ad; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <div class="logo"></div>
+                <span>Покемон Мир</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="map.html">Карта</a></li>
+                <li><a href="pokedex.html" class="active">Покедекс</a></li>
+                <li><a href="profile.html">Профиль</a></li>
+                <li><a href="chat.html">Чат</a></li>
+                <li><a href="auth.html" class="btn-login" onclick="logout()">Выйти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="pokedex-container">
+            <h1>Покедекс</h1>
+            <div class="pokedex-stats">
+                <p>Поймано: <span id="caught-count">4</span> / <span id="total-count">151</span></p>
+            </div>
+            
+            <div class="search-controls">
+                <input type="text" id="pokemon-search" placeholder="Поиск покемона..." onkeyup="searchPokemon()">
+                <select id="type-filter" onchange="filterByType()">
+                    <option value="">Все типы</option>
+                    <option value="fire">Огненный</option>
+                    <option value="water">Водный</option>
+                    <option value="grass">Травяной</option>
+                    <option value="electric">Электрический</option>
+                    <option value="bug">Насекомый</option>
+                    <option value="normal">Обычный</option>
+                </select>
+            </div>
+            
+            <div class="pokedex-grid" id="pokedex-grid">
+                <div class="pokemon-entry caught">
+                    <img src="images/pokemons/pikachu.png" alt="Pikachu" class="pokemon-img-small" onerror="this.style.display='none'">
+                    <h3>#025 Пикачу</h3>
+                    <div class="type-badge electric">Электрический</div>
+                    <p>Мышь покемон. Хранит электричество в щеках.</p>
+                </div>
+                
+                <div class="pokemon-entry caught">
+                    <img src="images/pokemons/charmander.png" alt="Charmander" class="pokemon-img-small" onerror="this.style.display='none'">
+                    <h3>#004 Чармандер</h3>
+                    <div class="type-badge fire">Огненный</div>
+                    <p>Ящерица покемон. Пламя на хвосте показывает его здоровье.</p>
+                </div>
+
+                <div class="pokemon-entry caught">
+                    <img src="images/pokemons/squirtle.png" alt="Squirtle" class="pokemon-img-small" onerror="this.style.display='none'">
+                    <h3>#007 Сквиртл</h3>
+                    <div class="type-badge water">Водный</div>
+                    <p>Прячется в панцирь и выстреливает водой изо рта.</p>
+                </div>
+
+                <div class="pokemon-entry caught">
+                    <img src="images/pokemons/bulbasaur.png" alt="Bulbasaur" class="pokemon-img-small" onerror="this.style.display='none'">
+                    <h3>#001 Бульбазавр</h3>
+                    <div class="type-badge grass">Травяной</div>
+                    <p>На спине растет семя, которое медленно растет с рождения.</p>
+                </div>
+                
+                <div class="pokemon-entry unknown">
+                    <div class="pokemon-silhouette"></div>
+                    <h3>#??? ???????</h3>
+                    <p>Еще не пойман</p>
+                </div>
+                
+                <div class="pokemon-entry unknown">
+                    <div class="pokemon-silhouette"></div>
+                    <h3>#??? ???????</h3>
+                    <p>Еще не пойман</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2023 Покемон Мир. Все права защищены.</p>
+    </footer>
+
+    <script>
+        function searchPokemon() {
+            const searchTerm = document.getElementById('pokemon-search').value.toLowerCase();
+            const entries = document.querySelectorAll('.pokemon-entry');
+            
+            entries.forEach(entry => {
+                const name = entry.querySelector('h3').textContent.toLowerCase();
+                if (name.includes(searchTerm)) {
+                    entry.style.display = 'block';
+                } else {
+                    entry.style.display = 'none';
+                }
+            });
+        }
+
+        function filterByType() {
+            const selectedType = document.getElementById('type-filter').value;
+            const entries = document.querySelectorAll('.pokemon-entry');
+            
+            entries.forEach(entry => {
+                const typeBadge = entry.querySelector('.type-badge');
+                if (!selectedType || (typeBadge && typeBadge.textContent.toLowerCase().includes(selectedType))) {
+                    entry.style.display = 'block';
+                } else {
+                    entry.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

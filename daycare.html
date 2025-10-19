@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детский Сад - Покемон Мир</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-brand">
+                <div class="logo"></div>
+                <span>Покемон Мир</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="map.html">Карта</a></li>
+                <li><a href="pokedex.html">Покедекс</a></li>
+                <li><a href="profile.html">Профиль</a></li>
+                <li><a href="crafting.html">Крафт</a></li>
+                <li><a href="daycare.html" class="active">Детский сад</a></li>
+                <li><a href="chat.html">Чат</a></li>
+                <li><a href="auth.html" class="btn-login" onclick="logout()">Выйти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="daycare-center">
+            <h1>👶 Детский Сад Покемонов</h1>
+            <p class="text-center">Оставляйте покемонов для разведения и получайте яйца!</p>
+            
+            <div class="daycare-info">
+                <div class="info-card">
+                    <h3>💡 Как это работает?</h3>
+                    <ul>
+                        <li>Оставьте двух совместимых покемонов</li>
+                        <li>Чем дольше они вместе, тем выше шанс яйца</li>
+                        <li>Ходите по карте, чтобы прогрессировать вылупление</li>
+                        <li>Заберите покемонов в любое время</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="daycare-slots">
+                <div class="slot" id="slot1">
+                    <div class="slot-content" id="slot1-content">
+                        <span class="slot-label">Слот 1</span>
+                        <div class="slot-empty" onclick="daycareUI.selectPokemonForSlot(1)">
+                            <span>+</span>
+                            <small>Выберите покемона</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="slot" id="slot2">
+                    <div class="slot-content" id="slot2-content">
+                        <span class="slot-label">Слот 2</span>
+                        <div class="slot-empty" onclick="daycareUI.selectPokemonForSlot(2)">
+                            <span>+</span>
+                            <small>Выберите покемона</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="compatibility-info" id="compatibility-info" style="display: none;">
+                <h4>Совместимость:</h4>
+                <p id="compatibility-text"></p>
+            </div>
+            
+            <div class="egg-incubator" id="egg-incubator" style="display: none;">
+                <h3>🥚 Инкубатор</h3>
+                <div class="egg-info" id="egg-info">
+                    <!-- Информация о яйце -->
+                </div>
+                <div class="egg-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="egg-progress-fill" style="width: 0%"></div>
+                    </div>
+                    <span id="egg-progress-text">0%</span>
+                </div>
+            </div>
+            
+            <div class="pokemon-selection-modal" id="pokemon-selection-modal" style="display: none;">
+                <div class="modal-content">
+                    <h3>Выберите покемона</h3>
+                    <div class="pokemon-list" id="pokemon-list">
+                        <!-- Список покемонов -->
+                    </div>
+                    <button class="btn btn-secondary" onclick="daycareUI.closeSelectionModal()">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2023 Покемон Мир. Все права защищены.</p>
+    </footer>
+
+    <script src="js/enhanced-game.js"></script>
+    <script src="js/pokemon-data.js"></script>
+    <script>
+        class DaycareUI {
+            constructor() {
+                this.currentSlot = null;
+                this.init();
+            }
+            
+            init() {
+                this.loadDaycareState();
+                this.updateDisplay();
+            }
+            
+            loadDaycareState() {
+                // Данные уже загружены в gameEngine.dayCare
+            }
+            
+            updateDisplay() {
+                this.updateSlots();
+                this.updateEggDisplay();
+                this.updateCompatibility();
+            }
+            
+            updateSlots() {
+                // Слот 1
+                const slot1Content = document.getElementById('slot1-content');
+                if (gameEngine.dayCare.pokemon1) {
+                    const pokemonData = getPokemonData(gameEngine.dayCare.pokemon1.id);
+                    slot1Content.innerHTML = `
+                        <span class="slot-label">Слот 1</span>
+                        <div class="slot-pokemon">
+                            <img src="images/pokemons/${gameEngine.dayCare.pokemon1.id}.png" 
+                                 alt="${pokemonData.name}" class="pokemon-img-small"
+                                 onerror="this.style.display='none'">
+                            <span>${pokemonData.name}</span>
+                            <small>Ур. ${gameEngine.dayCare.pokemon1.level}</small>
+                            <button class="btn btn-secondary btn-small" onclick="daycareUI.takeFromDaycare(1)">
+                                Забрать
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                // Слот 2
+                const slot2Content = document.getElementById('slot2-content');
+                if (gameEngine.dayCare.pokemon2) {
+                    const pokemonData = getPokemonData(gameEngine.dayCare.pokemon2.id);
+                    slot2Content.innerHTML = `
+                        <span class="slot-label">Слот 2</span>
+                        <div class="slot-pokemon">
+                            <img src="images/pokemons/${gameEngine.dayCare.pokemon2.id}.png" 
+                                 alt="${pokemonData.name}" class="pokemon-img-small"
+                                 onerror="this.style.display='none'">
+                            <span>${pokemonData.name}</span>
+                            <small>Ур. ${gameEngine.dayCare.pokemon2.level}</small>
+                            <button class="btn btn-secondary btn-small" onclick="daycareUI.takeFromDaycare(2)">
+                                Забрать
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+            
+            updateEggDisplay() {
+                const eggIncubator = document.getElementById('egg-incubator');
+                const eggInfo = document.getElementById('egg-info');
+                const progressFill = document.getElementById('egg-progress-fill');
+                const progressText = document.getElementById('egg-progress-text');
+                
+                if (gameEngine.dayCare.egg) {
+                    const egg = gameEngine.dayCare.egg;
+                    const pokemonData = getPokemonData(egg.pokemonId);
+                    const progressPercent = (egg.currentSteps / egg.stepsToHatch) * 100;
+                    
+                    eggInfo.innerHTML = `
+                        <div class="egg-details">
+                            <span class="egg-pokemon">${pokemonData.name}</span>
+                            <small>Шагов до вылупления: ${egg.stepsToHatch - egg.currentSteps}</small>
+                        </div>
+                    `;
+                    
+                    progressFill.style.width = `${progressPercent}%`;
+                    progressText.textContent = `${Math.round(progressPercent)}%`;
+                    
+                    eggIncubator.style.display = 'block';
+                    
+                    if (egg.hatched) {
+                        eggInfo.innerHTML += `<div class="egg-hatched">🎉 Вылупилось!</div>`;
+                    }
+                } else {
+                    eggIncubator.style.display = 'none';
+                }
+            }
+            
+            updateCompatibility() {
+                const compatibilityInfo = document.getElementById('compatibility-info');
+                const compatibilityText = document.getElementById('compatibility-text');
+                
+                if (gameEngine.dayCare.pokemon1 && gameEngine.dayCare.pokemon2) {
+                    const groups1 = gameEngine.getEggGroups(gameEngine.dayCare.pokemon1.id);
+                    const groups2 = gameEngine.getEggGroups(gameEngine.dayCare.pokemon2.id);
+                    const compatible = groups1.some(group => groups2.includes(group));
+                    
+                    if (compatible) {
+                        compatibilityText.textContent = "Покемоны совместимы! Может появиться яйцо.";
+                        compatibilityText.style.color = "var(--success-color)";
+                    } else {
+                        compatibilityText.textContent = "Покемоны не совместимы для разведения.";
+                        compatibilityText.style.color = "var(--error-color)";
+                    }
+                    
+                    compatibilityInfo.style.display = 'block';
+                } else {
+                    compatibilityInfo.style.display = 'none';
+                }
+            }
+            
+            selectPokemonForSlot(slot) {
+                this.currentSlot = slot;
+                this.showPokemonSelectionModal();
+            }
+            
+            showPokemonSelectionModal() {
+                const modal = document.getElementById('pokemon-selection-modal');
+                const pokemonList = document.getElementById('pokemon-list');
+                
+                if (!modal || !pokemonList) return;
+                
+                const gameData = JSON.parse(localStorage.getItem('pokemonGameData') || '{}');
+                const playerPokemons = gameData.player?.pokemons || [];
+                
+                pokemonList.innerHTML = '';
+                
+                if (playerPokemons.length === 0) {
+                    pokemonList.innerHTML = '<p>У вас нет покемонов</p>';
+                } else {
+                    playerPokemons.forEach((pokemon, index) => {
+                        const pokemonData = getPokemonData(pokemon.id);
+                        const pokemonElement = document.createElement('div');
+                        pokemonElement.className = 'pokemon-selection-item';
+                        pokemonElement.innerHTML = `
+                            <img src="images/pokemons/${pokemon.id}.png" 
+                                 alt="${pokemonData.name}" class="pokemon-img-small"
+                                 onerror="this.style.display='none'">
+                            <div class="pokemon-info">
+                                <span>${pokemonData.name}</span>
+                                <small>Ур. ${pokemon.level}</small>
+                            </div>
+                            <button class="btn btn-primary" onclick="daycareUI.leaveAtDaycare(${index})">
+                                Выбрать
+                            </button>
+                        `;
+                        pokemonList.appendChild(pokemonElement);
+                    });
+                }
+                
+                modal.style.display = 'block';
+            }
+            
+            closeSelectionModal() {
+                const modal = document.getElementById('pokemon-selection-modal');
+                if (modal) {
+                    modal.style.display = 'none';
+                }
+            }
+            
+            leaveAtDaycare(pokemonIndex) {
+                if (gameEngine.leaveAtDayCare(pokemonIndex, this.currentSlot)) {
+                    this.closeSelectionModal();
+                    this.updateDisplay();
+                }
+            }
+            
+            takeFromDaycare(slot) {
+                if (gameEngine.takeFromDayCare(slot)) {
+                    this.updateDisplay();
+                }
+            }
+            
+            // Симуляция шагов для тестирования
+            simulateSteps(steps) {
+                gameEngine.addStepsToEgg(steps);
+                this.updateDisplay();
+                game.showNotification(`Добавлено ${steps} шагов к яйцу`, 'info');
+            }
+        }
+        
+        // Инициализация детского сада
+        const daycareUI = new DaycareUI();
+    </script>
+    
+    <style>
+        .daycare-info {
+            margin-bottom: 2rem;
+        }
+        
+        .info-card {
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-light);
+        }
+        
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .info-card li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .info-card li:last-child {
+            border-bottom: none;
+        }
+        
+        .daycare-slots {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .slot {
+            width: 200px;
+            min-height: 200px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .slot:hover {
+            border-color: var(--accent-color);
+        }
+        
+        .slot-content {
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .slot-label {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .slot-empty {
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 2rem;
+        }
+        
+        .slot-empty span {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .slot-pokemon {
+            padding: 1rem;
+        }
+        
+        .slot-pokemon img {
+            margin-bottom: 0.5rem;
+        }
+        
+        .slot-pokemon span {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        
+        .compatibility-info {
+            background: var(--bg-primary);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin: 1rem 0;
+            text-align: center;
+        }
+        
+        .egg-incubator {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-top: 2rem;
+            border: 1px solid var(--border-light);
+        }
+        
+        .egg-details {
+            margin-bottom: 1rem;
+        }
+        
+        .egg-pokemon {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .egg-progress {
+            margin-top: 1rem;
+        }
+        
+        .egg-hatched {
+            background: var(--success-color);
+            color: white;
+            padding: 0.5rem;
+            border-radius: var(--border-radius-sm);
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+        
+        .pokemon-selection-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .pokemon-selection-modal .modal-content {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .pokemon-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 1rem 0;
+        }
+        
+        .pokemon-selection-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .pokemon-selection-item:last-child {
+            border-bottom: none;
+        }
+        
+        .pokemon-info {
+            flex: 1;
+        }
+        
+        .pokemon-info span {
+            display: block;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .daycare-slots {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .slot {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</body>
+</html>
